@@ -53,3 +53,5 @@ meeting_availability_*.md
 __pycache__/
 *.pyc
 *.pyo
+# Staging for deletion
+for-deletion/
