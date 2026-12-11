@@ -26,12 +26,20 @@ BUSINESS_HOURS_START = 9  # 9 AM
 BUSINESS_HOURS_END = 18   # 6 PM
 MIN_MEETING_DURATION = 30  # minutes
 
+def save_token(creds_json, path):
+    """Write the OAuth token owner-only (0600); it grants calendar access."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    os.fchmod(fd, 0o600)  # O_CREAT mode does not apply to an existing file
+    with os.fdopen(fd, 'w') as token:
+        token.write(creds_json)
+
 def authenticate_google_calendar():
     """Authenticate and return Google Calendar service"""
     creds = None
     
     # Load existing token
     if os.path.exists(TOKEN_FILE):
+        os.chmod(TOKEN_FILE, 0o600)
         creds = Credentials.from_authorized_user_file(TOKEN_FILE, SCOPES)
     
     # If no valid credentials, run OAuth flow
@@ -60,8 +68,7 @@ For detailed instructions: https://developers.google.com/calendar/api/quickstart
             creds = flow.run_local_server(port=0)
         
         # Save credentials for next run
-        with open(TOKEN_FILE, 'w') as token:
-            token.write(creds.to_json())
+        save_token(creds.to_json(), TOKEN_FILE)
     
     return build('calendar', 'v3', credentials=creds)
 
